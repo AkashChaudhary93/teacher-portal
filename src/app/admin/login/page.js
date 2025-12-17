@@ -82,7 +82,7 @@ export default function AdminLoginPage() {
                 <form onSubmit={handleLogin} className="space-y-5">
                     <div className="space-y-2 animate-slide-up stagger-2">
                         <label className="text-xs font-semibold text-gray-500 dark:text-slate-300 uppercase tracking-wider ml-1">
-                            Registration Number
+                            Registration Number / Email Address
                         </label>
                         <div className="relative group">
                             <User className="absolute left-4 top-3.5 w-5 h-5 text-gray-400 dark:text-slate-500 group-focus-within:text-cyan-500 dark:group-focus-within:text-cyan-400 transition-colors" />
@@ -90,7 +90,7 @@ export default function AdminLoginPage() {
                                 type="text"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                placeholder="REG12345"
+                                placeholder="Enter Reg. No or Email"
                                 className="glass-input w-full pl-12"
                                 required
                             />
