@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Light mode (optional fallback, but we focus on dark mode for this app) */
+  --background: #f8fafc;
+  --foreground: #0f172a;
+
+  /* Brand Colors */
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jakarta);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+}
+
+/* Base Theme Styles */
+body {
+  @apply bg-slate-200 text-gray-900 dark:bg-[#0B0F19] dark:text-gray-100;
+  font-family: var(--font-jakarta), sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Dark Mode Background Gradient */
+html.dark body {
+  background: radial-gradient(circle at top center, #1e293b, #0B0F19);
+}
+
+/* Glassmorphism Utilities */
+/* Glassmorphism Utilities */
+.glass-panel {
+  @apply bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 shadow-sm dark:shadow-none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-card {
+  @apply bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 shadow-sm dark:shadow-none;
+  backdrop-filter: blur(10px);
+}
+
+/* --- New Polish Utilities --- */
+
+/* Smooth Lift on Hover */
+.hover-lift {
+  @apply transition-all duration-300 ease-out;
+}
+
+.hover-lift:hover {
+  @apply -translate-y-1 shadow-lg dark:shadow-cyan-500/10;
+}
+
+/* Glassy Input Field */
+.glass-input {
+  @apply bg-slate-100 dark:bg-black/20 border border-slate-300 dark:border-white/10 rounded-xl px-4 py-3 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all shadow-sm backdrop-blur-sm;
+}
+
+/* Staggered Animation Utilities */
+@keyframes slide-up-fade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slide-up-fade 0.5s ease-out forwards;
+}
+
+.stagger-1 {
+  animation-delay: 100ms;
+}
+
+.stagger-2 {
+  animation-delay: 200ms;
+}
+
+.stagger-3 {
+  animation-delay: 300ms;
+}
+
+.stagger-4 {
+  animation-delay: 400ms;
+}
+
+.stagger-5 {
+  animation-delay: 500ms;
+}
