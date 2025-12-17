@@ -32,6 +32,20 @@ export const AuthProvider = ({ children }) => {
 
     // 1. Check Session (On Mount & Route Change)
     const checkSession = async (isBackground = false) => {
+        // DEVELOPER BYPASS: Check for Mock Session
+        if (typeof window !== 'undefined' && localStorage.getItem('isMockUser') === 'true') {
+            const mockUser = {
+                email: "REG12345",
+                name: "Admin User",
+                universityId: "UNIV001",
+                isAuthenticated: true,
+                role: "admin"
+            };
+            setUser(mockUser);
+            if (!isBackground) setLoading(false);
+            return;
+        }
+
         try {
             // Don't show loading if it's a background check or we already have a user
             if (!user && !isBackground) setLoading(true);
@@ -67,6 +81,7 @@ export const AuthProvider = ({ children }) => {
 
     const handleLogout = () => {
         setUser(null);
+        if (typeof window !== 'undefined') localStorage.removeItem('isMockUser');
         // Only redirect if we are strictly in a protected route
         if (pathname.includes("/admin/dashboard")) {
             router.push("/admin/login");
@@ -88,6 +103,20 @@ export const AuthProvider = ({ children }) => {
     const login = async (email, password) => {
         try {
             setLoading(true);
+            // DEVELOPER BYPASS: Mock Credentials for Testing
+            if (email === "REG12345" && password === "admin123") {
+                const mockUser = {
+                    email: "REG12345",
+                    name: "Admin User",
+                    universityId: "UNIV001",
+                    isAuthenticated: true,
+                    role: "admin"
+                };
+                setUser(mockUser);
+                if (typeof window !== 'undefined') localStorage.setItem('isMockUser', 'true');
+                return { success: true };
+            }
+
             const url = `${API_CONFIG.baseUrl.admin}${API_CONFIG.admin.login}`;
             const res = await apiCall(url, {
                 method: "POST",

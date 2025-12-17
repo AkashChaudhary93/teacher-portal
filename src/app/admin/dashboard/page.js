@@ -25,6 +25,7 @@ export default function DeepDiveDashboard() {
     const [batches, setBatches] = useState([]);
     const [sections, setSections] = useState([]);
     const [masterSections, setMasterSections] = useState([]); // Cache for client-side search
+
     const [students, setStudents] = useState([]);
 
     // --- Deep Dive States ---
@@ -59,6 +60,8 @@ export default function DeepDiveDashboard() {
         if (!authLoading && user) {
             // Only fetch if empty to persist data across tab switches (unless explicit refresh needed)
             if (view === 'batches' && batches.length === 0) fetchBatches();
+
+            if (view === 'sections' && sections.length === 0) fetchSections();
             if (view === 'sections' && sections.length === 0) fetchSections();
         }
     }, [authLoading, user, view]);
@@ -94,6 +97,8 @@ export default function DeepDiveDashboard() {
         setSections(list);
         setMasterSections(list);
     };
+
+
 
     const handleSearch = async (e) => {
         e.preventDefault();
@@ -306,6 +311,7 @@ export default function DeepDiveDashboard() {
                             {[
                                 { id: 'batches', label: 'My Batches', icon: LayoutGrid, color: 'purple' },
                                 { id: 'sections', label: 'My Sections', icon: Layers, color: 'emerald' },
+
                                 { id: 'students', label: 'Student Lookup', icon: GraduationCap, color: 'blue' },
                             ].map(item => (
                                 <button
@@ -488,74 +494,78 @@ export default function DeepDiveDashboard() {
                                     )}
                                 </div>
                             )}
+
+
+                            {/* View: Teachers */}
+
                         </div>
+
+
+
+                        {/* --- MODALS --- */}
+
+                        {/* Batch Courses Modal */}
+                        {selectedBatch && (
+                            <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/80 backdrop-blur-sm" onClick={closeAll}>
+                                <div className="bg-[#1a1f3c] border border-white/10 rounded-2xl w-full max-w-lg p-6" onClick={e => e.stopPropagation()}>
+                                    <h3 className="text-xl font-bold mb-4">Courses in Batch</h3>
+                                    <div className="space-y-2 max-h-[60vh] overflow-y-auto custom-scrollbar">
+                                        {batchCourses.map((c, i) => (
+                                            <div key={i} className="p-3 bg-white/5 rounded-lg border border-white/5 text-sm">{c.course_name}</div>
+                                        ))}
+                                    </div>
+                                    <button onClick={closeAll} className="mt-4 w-full py-2 bg-white/10 rounded-lg text-sm">Close</button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Section Students Modal */}
+                        {selectedSection && (
+                            <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/80 backdrop-blur-sm" onClick={closeAll}>
+                                <div className="bg-[#1a1f3c] border border-white/10 rounded-2xl w-full max-w-lg p-6" onClick={e => e.stopPropagation()}>
+                                    <h3 className="text-xl font-bold mb-4">Section {selectedSection}</h3>
+                                    <div className="space-y-2 max-h-[60vh] overflow-y-auto custom-scrollbar">
+                                        {sectionStudents.map((s, i) => (
+                                            <div key={i} className="flex justify-between items-center p-3 bg-white/5 rounded-lg border border-white/5">
+                                                <span className="text-sm">{s.name} ({s.reg_id})</span>
+                                                <button onClick={() => startStudentInspection(s)} className="text-xs text-blue-400 px-2 py-1 bg-blue-500/10 rounded">Inspect</button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <button onClick={closeAll} className="mt-4 w-full py-2 bg-white/10 rounded-lg text-sm">Close</button>
+                                </div>
+                            </div>
+                        )}
+                        {/* --- ERROR MODAL --- */}
+                        {showError && (
+                            <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                                <div className="bg-[#1a1f3c] border border-white/10 p-6 rounded-2xl shadow-2xl max-w-sm w-full text-center relative overflow-hidden">
+                                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 to-orange-500" />
+                                    <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                        <AlertCircle className="w-8 h-8 text-red-400" />
+                                    </div>
+                                    <h3 className="text-xl font-bold text-white mb-2">Student Not Found</h3>
+                                    <p className="text-gray-400 text-sm mb-6">The Registration ID you entered does not exist in our records.</p>
+                                    <button
+                                        onClick={() => setShowError(false)}
+                                        className="px-6 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-colors font-medium w-full"
+                                    >
+                                        Dismiss
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
                     </div>
 
-
-
-                    {/* --- MODALS --- */}
-
-                    {/* Batch Courses Modal */}
-                    {selectedBatch && (
-                        <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/80 backdrop-blur-sm" onClick={closeAll}>
-                            <div className="bg-[#1a1f3c] border border-white/10 rounded-2xl w-full max-w-lg p-6" onClick={e => e.stopPropagation()}>
-                                <h3 className="text-xl font-bold mb-4">Courses in Batch</h3>
-                                <div className="space-y-2 max-h-[60vh] overflow-y-auto custom-scrollbar">
-                                    {batchCourses.map((c, i) => (
-                                        <div key={i} className="p-3 bg-white/5 rounded-lg border border-white/5 text-sm">{c.course_name}</div>
-                                    ))}
-                                </div>
-                                <button onClick={closeAll} className="mt-4 w-full py-2 bg-white/10 rounded-lg text-sm">Close</button>
-                            </div>
-                        </div>
+                    {/* Student Deep Dive Overlay */}
+                    {inspectingStudent && (
+                        <StudentDetailView
+                            student={inspectingStudent}
+                            onBack={() => setInspectingStudent(null)}
+                        />
                     )}
-
-                    {/* Section Students Modal */}
-                    {selectedSection && (
-                        <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/80 backdrop-blur-sm" onClick={closeAll}>
-                            <div className="bg-[#1a1f3c] border border-white/10 rounded-2xl w-full max-w-lg p-6" onClick={e => e.stopPropagation()}>
-                                <h3 className="text-xl font-bold mb-4">Section {selectedSection}</h3>
-                                <div className="space-y-2 max-h-[60vh] overflow-y-auto custom-scrollbar">
-                                    {sectionStudents.map((s, i) => (
-                                        <div key={i} className="flex justify-between items-center p-3 bg-white/5 rounded-lg border border-white/5">
-                                            <span className="text-sm">{s.name} ({s.reg_id})</span>
-                                            <button onClick={() => startStudentInspection(s)} className="text-xs text-blue-400 px-2 py-1 bg-blue-500/10 rounded">Inspect</button>
-                                        </div>
-                                    ))}
-                                </div>
-                                <button onClick={closeAll} className="mt-4 w-full py-2 bg-white/10 rounded-lg text-sm">Close</button>
-                            </div>
-                        </div>
-                    )}
-                    {/* --- ERROR MODAL --- */}
-                    {showError && (
-                        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-                            <div className="bg-[#1a1f3c] border border-white/10 p-6 rounded-2xl shadow-2xl max-w-sm w-full text-center relative overflow-hidden">
-                                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 to-orange-500" />
-                                <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <AlertCircle className="w-8 h-8 text-red-400" />
-                                </div>
-                                <h3 className="text-xl font-bold text-white mb-2">Student Not Found</h3>
-                                <p className="text-gray-400 text-sm mb-6">The Registration ID you entered does not exist in our records.</p>
-                                <button
-                                    onClick={() => setShowError(false)}
-                                    className="px-6 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-colors font-medium w-full"
-                                >
-                                    Dismiss
-                                </button>
-                            </div>
-                        </div>
-                    )}
-
                 </div>
-
-                {/* Student Deep Dive Overlay */}
-                {inspectingStudent && (
-                    <StudentDetailView
-                        student={inspectingStudent}
-                        onBack={() => setInspectingStudent(null)}
-                    />
-                )}
             </div>
         </div>
     );
